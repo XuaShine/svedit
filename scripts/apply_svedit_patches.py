@@ -6,7 +6,6 @@ SVEdit 自动源码打补丁脚本（配合 GitHub Actions / 本地一键构建�
       + Ctrl+双击跳驱动 + 持续顺滑自动补全），零手动改代码。
 """
 import pathlib
-import re
 import shutil
 import sys
 
@@ -65,20 +64,16 @@ def main() -> None:
         "MainWindow include ModernStyleSheet",
     )
 
-    # 替换 applySettings() 中写死的 QToolTip 样式表与 mainWindowStyleSheet(palette)
-    qapp_pattern = re.compile(
-        r'qApp->setStyleSheet\(QStringLiteral\(\s*"QToolTip[^;]+;\s*',
-        re.MULTILINE,
+    # 完整替换 applySettings() 中 4 行 qApp->setStyleSheet(...) 语句
+    txt = replace_once(
+        txt,
+        '\tqApp->setStyleSheet(QStringLiteral(\n'
+        '\t\t"QToolTip { background-color: %1; color: %2; border: 1px solid %3; padding: 2px 4px; }")\n'
+        '\t\t.arg(uiTheme.editor.background.name(), uiTheme.editor.foreground.name(),\n'
+        '\t\t\tuiTheme.palette.color(QPalette::Mid).name()));',
+        '\tqApp->setStyleSheet(svedit::buildModernStyleSheet(uiTheme));',
+        "MainWindow applySettings qApp->setStyleSheet",
     )
-    if "buildModernStyleSheet(uiTheme)" not in txt:
-        if not qapp_pattern.search(txt):
-            raise RuntimeError("未找到 MainWindow.cpp 中 qApp->setStyleSheet(QToolTip) 锚点")
-        txt = qapp_pattern.sub(
-            "qApp->setStyleSheet(svedit::buildModernStyleSheet(uiTheme));\n\t",
-            txt,
-            count=1,
-        )
-        print("  [ok]   已打补丁: MainWindow applySettings qApp->setStyleSheet")
 
     txt = replace_once(
         txt,
