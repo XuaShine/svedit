@@ -1,0 +1,82 @@
+# ==============================================================================
+# GitHub Actions 云端一键编译 SVEdit CentOS 7 独立成品包
+# 使用方式：
+#   1. 在 GitHub 新建一个仓库，把本补丁包解压后的所有文件上传进去
+#   2. 打开仓库顶部的 Actions 标签 → 点击左侧 "Build SVEdit CentOS 7" → 点击 "Run workflow"
+#   3. 等待构建完成（首次约 30 分钟编译并缓存 Qt 5.15，之后每次只需约 2 分钟）
+#   4. 在本次构建页面底部 Artifacts 中下载 svedit-centos7-modern-ui.tar.gz，
+#      直接传到你的 CentOS 7 服务器解压运行 ./svedit 即可！
+# ==============================================================================
+name: Build SVEdit CentOS 7
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_version:
+        description: "打包版本号（显示在压缩包名与关于对话框中）"
+        required: false
+        default: "v1.0.0-modern"
+  push:
+    branches:
+      - main
+
+jobs:
+  build-centos7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: 1. 检出当前补丁仓库
+        uses: actions/checkout@v4
+
+      - name: 2. 拉取原版 SVEdit 源码 (cnb.cool/linshi-2026/svedit)
+        run: |
+          rm -rf upstream-svedit
+          git clone --depth 1 https://cnb.cool/linshi-2026/svedit.git upstream-svedit
+
+      - name: 3. 全自动合入 UI 美化与 C++ 交互补丁（零手动改代码）
+        run: |
+          python3 scripts/apply_svedit_patches.py upstream-svedit
+          git -C upstream-svedit status -s
+
+      - name: 4. 启用 Docker Buildx 缓存（加速后续重编）
+        uses: docker/setup-buildx-action@v3
+
+      - name: 5. 构建并缓存 CentOS 7 Qt 5.15.2 基线镜像 (manylinux2014)
+        uses: docker/build-push-action@v6
+        with:
+          context: upstream-svedit
+          file: upstream-svedit/packaging/manylinux2014/Dockerfile
+          load: true
+          tags: svedit-baseline-c7:latest
+          build-args: |
+            QT_VERSION=5.15.2
+            QT_SHA256=3a530d1b243b5dec00bc54937455471aaa3e56849d2593edb8ded07228202240
+            QT_URL_BASE=https://download.qt.io/archive/qt/5.15
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: 6. 在 CentOS 7 容器内编译改造后的 SVEdit 并打包
+        run: |
+          VER="${{ github.event.inputs.release_version || 'v1.0.0-modern' }}"
+          docker run --rm \
+            -v "${PWD}/upstream-svedit:/src/svedit" \
+            -e SRC_DIR=/src/svedit \
+            -e SVEDIT_VERSION="${VER}" \
+            svedit-baseline-c7:latest
+          ls -la upstream-svedit/dist/svedit-centos7
+
+      - name: 7. 压缩独立成品包 (.tar.gz)
+        run: |
+          VER="${{ github.event.inputs.release_version || 'v1.0.0-modern' }}"
+          mkdir -p out
+          tar -C upstream-svedit/dist -czf "out/svedit-centos7-${VER}.tar.gz" svedit-centos7
+          sha256sum "out/svedit-centos7-${VER}.tar.gz" > "out/svedit-centos7-${VER}.tar.gz.sha256"
+          ls -lh out/
+
+      - name: 8. 上传可下载的 CentOS 7 独立成品包
+        uses: actions/upload-artifact@v4
+        with:
+          name: svedit-centos7-modern-ui
+          path: out/*
+          retention-days: 30
