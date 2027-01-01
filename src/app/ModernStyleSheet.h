@@ -11,43 +11,40 @@
 #include <QColor>
 #include <QString>
 
-namespace svedit
-{
+namespace svedit {
 
-    struct ModernUiMetrics
-    {
-        int borderRadius = 4;
-        int treeRowHeight = 26;
-        int tabHeight = 32;
-        int splitterWidth = 1;
-        int editorFontSize = 13;
-        bool compactToolbar = true;
-        bool softScrollbars = true;
-    };
+struct ModernUiMetrics {
+    int borderRadius   = 4;
+    int treeRowHeight  = 26;
+    int tabHeight      = 32;
+    int splitterWidth  = 1;
+    int editorFontSize = 13;
+    bool compactToolbar = true;
+    bool softScrollbars = true;
+};
 
-    inline QString buildModernStyleSheet(const Theme &theme, const ModernUiMetrics &m = ModernUiMetrics())
-    {
-        // 基于当前主题 EditorThemeColors 与 QPalette 自动派生四层表面色，
-        // 这样 9 套内置主题（浅色/深色/护眼米色/护眼绿/One Dark/Dracula 等）全部自动生效。
-        const QColor editorBg = theme.editor.background;
-        const bool isDark = editorBg.lightness() < 128;
+inline QString buildModernStyleSheet(const Theme &theme, const ModernUiMetrics &m = ModernUiMetrics()) {
+    // 基于当前主题 EditorThemeColors 与 QPalette 自动派生四层表面色，
+    // 这样 9 套内置主题（浅色/深色/护眼米色/护眼绿/One Dark/Dracula 等）全部自动生效。
+    const QColor editorBg = theme.editor.background;
+    const bool isDark = editorBg.lightness() < 128;
 
-        const QColor panelBg = theme.palette.color(QPalette::Window);
-        const QColor activityBg = isDark ? panelBg.darker(118) : panelBg.darker(104);
-        const QColor elevatedBg = isDark ? panelBg.lighter(115) : QColor("#ffffff");
-        const QColor borderCol = isDark ? panelBg.lighter(135) : panelBg.darker(114);
-        const QColor textPrimary = theme.palette.color(QPalette::WindowText);
-        const QColor textMuted = mutedTextColor(theme.palette);
-        const QColor accent = theme.palette.color(QPalette::Highlight);
-        const QColor accentFg = theme.palette.color(QPalette::HighlightedText);
-        const QColor selectionBg = theme.editor.selection;
-        const QColor hoverBg = hoverFillColor(theme.palette);
+    const QColor panelBg = theme.palette.color(QPalette::Window);
+    const QColor activityBg = isDark ? panelBg.darker(118) : panelBg.darker(104);
+    const QColor elevatedBg = isDark ? panelBg.lighter(115) : QColor("#ffffff");
+    const QColor borderCol = isDark ? panelBg.lighter(135) : panelBg.darker(114);
+    const QColor textPrimary = theme.palette.color(QPalette::WindowText);
+    const QColor textMuted = mutedTextColor(theme.palette);
+    const QColor accent = theme.palette.color(QPalette::Highlight);
+    const QColor accentFg = theme.palette.color(QPalette::HighlightedText);
+    const QColor selectionBg = theme.editor.selection;
+    const QColor hoverBg = hoverFillColor(theme.palette);
 
-        const int rSmall = qMax(0, m.borderRadius - 1);
-        const int scrollW = m.softScrollbars ? 8 : 11;
-        const int scrollR = m.softScrollbars ? 4 : 0;
+    const int rSmall = qMax(0, m.borderRadius - 1);
+    const int scrollW = m.softScrollbars ? 8 : 11;
+    const int scrollR = m.softScrollbars ? 4 : 0;
 
-        QString qss = QStringLiteral(R"QSS(
+    QString qss = QStringLiteral(R"QSS(
 QMainWindow, QDialog { background-color: %1; color: %2; }
 QMenuBar { background-color: %3; color: %2; border-bottom: 1px solid %4; padding: 2px 6px; }
 QMenuBar::item { background: transparent; padding: 4px 8px; border-radius: %11px; }
@@ -103,31 +100,31 @@ QToolTip { background-color: %6; color: %2; border: 1px solid %4; border-radius:
 QListWidget#sveditSettingsNav { background-color: %1; border: none; border-right: 1px solid %4; padding: 6px; }
 QListWidget#sveditSettingsNav::item { min-height: 28px; padding: 4px 10px; border-radius: %10px; }
 QListWidget#sveditSettingsNav::item:selected { background-color: %5; color: %2; font-weight: 600; }
-QDialog[sizeTier="standard"] { min-width: 600px; max-width: 600px; min-height: 360px; max-height: 360px; }
+QDialog[sizeTier="standard"] { min-width: 720px; max-width: 720px; min-height: 460px; max-height: 460px; }
 QDialog[sizeTier="palette"] { min-width: 540px; max-width: 540px; min-height: 330px; max-height: 330px; }
 QFrame#sveditStickyHeader { background-color: %6; border-bottom: 1px solid %4; min-height: 24px; }
 )QSS");
 
-        return qss
-            .arg(panelBg.name())     // %1
-            .arg(textPrimary.name()) // %2
-            .arg(activityBg.name())  // %3
-            .arg(borderCol.name())   // %4
-            .arg(selectionBg.name()) // %5
-            .arg(elevatedBg.name())  // %6
-            .arg(accent.name())      // %7
-            .arg(textMuted.name())   // %8
-            .arg(accentFg.name())    // %9
-            .arg(m.borderRadius)     // %10
-            .arg(rSmall)             // %11
-            .arg(editorBg.name())    // %12
-            .arg(m.tabHeight)        // %13
-            .arg(m.splitterWidth)    // %14
-            .arg(m.treeRowHeight)    // %15
-            .arg(hoverBg.name())     // %16
-            .arg(scrollW)            // %17
-            .arg(scrollR);           // %18
-    }
+    return qss
+        .arg(panelBg.name())      // %1
+        .arg(textPrimary.name())  // %2
+        .arg(activityBg.name())   // %3
+        .arg(borderCol.name())    // %4
+        .arg(selectionBg.name())  // %5
+        .arg(elevatedBg.name())   // %6
+        .arg(accent.name())       // %7
+        .arg(textMuted.name())    // %8
+        .arg(accentFg.name())     // %9
+        .arg(m.borderRadius)      // %10
+        .arg(rSmall)              // %11
+        .arg(editorBg.name())     // %12
+        .arg(m.tabHeight)         // %13
+        .arg(m.splitterWidth)     // %14
+        .arg(m.treeRowHeight)     // %15
+        .arg(hoverBg.name())      // %16
+        .arg(scrollW)             // %17
+        .arg(scrollR);            // %18
+}
 
 } // namespace svedit
 // 当前导出预览基线主题: 浅色（现代升级） (light, 三面对比度 4.66–5.08:1)

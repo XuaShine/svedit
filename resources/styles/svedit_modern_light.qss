@@ -318,12 +318,12 @@ QListWidget#sveditSettingsNav::item:selected {
     font-weight: 600;
 }
 
-/* 三档固定弹窗尺寸规范（彻底杜绝切换弹窗时忽大忽小） */
+/* 三档固定弹窗尺寸规范（彻底杜绝切换弹窗时忽大忽小，兼顾 CentOS 7 1080p/VNC 完整显示） */
 QDialog[sizeTier="standard"] {
-    min-width: 600px;
-    max-width: 600px;
-    min-height: 360px;
-    max-height: 360px;
+    min-width: 720px;
+    max-width: 720px;
+    min-height: 460px;
+    max-height: 460px;
 }
 QDialog[sizeTier="palette"] {
     min-width: 540px;

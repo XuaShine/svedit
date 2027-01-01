@@ -191,13 +191,14 @@ def main() -> None:
         "EditorView Tab-only completion commit",
     )
 
-    # 连续敲字自动触发补全（无需每次按 Ctrl+Space）
+    # 连续敲字自动触发补全（仅 HDL 且非只读文件触发，避免对普通文本/只读大日志产生多余提示）
     txt = replace_once(
         txt,
         "\tScintillaEditBase::keyPressEvent(event);\n"
         "\tif (m_columnSelectionMode) {",
         "\tScintillaEditBase::keyPressEvent(event);\n"
-        "\tif ((!m_completion || !m_completion->isActive()) && !m_dumpStyled\n"
+        "\tif ((!m_completion || !m_completion->isActive()) && !m_dumpStyled && !m_writeProtected\n"
+        "\t\t&& (m_languageKey == QLatin1String(\"verilog\") || m_languageKey == QLatin1String(\"systemverilog\"))\n"
         "\t\t&& event->modifiers() == Qt::NoModifier) {\n"
         "\t\tconst QString typed = event->text();\n"
         "\t\tif (typed.size() == 1 && (typed.at(0).isLetterOrNumber()\n"
